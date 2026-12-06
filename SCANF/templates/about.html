@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow"><i class="bi bi-info-circle me-1"></i> About</span>
+    <h1 class="page-title mt-2">About SCANF</h1>
+    <p class="page-sub">Smart Document Scanner &amp; Image Enhancement System: a web-based Digital Image Processing project.</p>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel about-block">
+          <h2><i class="bi bi-upc-scan"></i> About SCANF</h2>
+          <p>SCANF is a responsive web application that converts ordinary photographs of documents into clean,
+            readable and properly aligned digital scans. It runs entirely in the web browser on any device
+            (Windows, macOS, Android, iPhone, tablets and laptops), while the image processing is performed on a
+            Python Flask server using OpenCV.</p>
+        </div>
+
+        <div class="panel about-block">
+          <h2><i class="bi bi-bullseye"></i> Project objective</h2>
+          <p>To develop a smart document scanning website that applies traditional Digital Image Processing
+            algorithms (grayscale conversion, Gaussian filtering, Canny edge detection, contour analysis,
+            perspective transformation and adaptive thresholding) to produce scanner-quality documents from
+            camera photos, without depending on pretrained AI or machine-learning models.</p>
+        </div>
+
+        <div class="panel about-block">
+          <h2><i class="bi bi-exclamation-diamond"></i> Problem statement</h2>
+          <p>Documents photographed with a phone are rarely usable as they are. Common problems include:</p>
+          <ul class="check-list">
+            <li>The page is tilted or photographed at an angle, so it appears as a distorted trapezium.</li>
+            <li>The background (table, hand, floor) is included around the page.</li>
+            <li>Uneven lighting and shadows make parts of the text hard to read.</li>
+            <li>Camera noise and low contrast reduce clarity when printed or shared.</li>
+            <li>Dedicated flatbed scanners are not always available.</li>
+          </ul>
+        </div>
+
+        <div class="panel about-block">
+          <h2><i class="bi bi-lightbulb"></i> Proposed solution</h2>
+          <p>SCANF provides a step-by-step processing pipeline accessible through a public website:</p>
+          <ol class="number-list">
+            <li>Validate, orient and resize the uploaded photo.</li>
+            <li>Convert to grayscale and apply Gaussian blur to suppress noise.</li>
+            <li>Detect edges with the Canny algorithm.</li>
+            <li>Find contours and select the most suitable four-cornered document shape.</li>
+            <li>Apply a perspective transformation to obtain a straight, top-down page.</li>
+            <li>Correct illumination, adjust brightness and contrast, and apply adaptive thresholding.</li>
+            <li>Let the user download the result as PNG or PDF.</li>
+          </ol>
+          <p class="mb-0">When automatic detection fails, the user is warned and can select the four corners manually,
+            so the application never crashes.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel project-card">
+          <div class="project-card-head">
+            <img src="{{ url_for('static', filename='img/logo-mark.svg') }}" alt="" width="52" height="52">
+            <div>
+              <div class="brand-word">SCAN<span>F</span></div>
+              <small>Project details</small>
+            </div>
+          </div>
+          <dl class="project-dl">
+            <dt>Project name</dt><dd>SCANF</dd>
+            <dt>Full title</dt><dd>Smart Document Scanner &amp; Image Enhancement System</dd>
+            <dt>Subject</dt><dd>Digital Image Processing</dd>
+            <dt>Project type</dt><dd>Web-Based Application</dd>
+            <dt>Group</dt><dd>Group 11</dd>
+            <dt>Student</dt><dd>Munna Hardev Choudhary</dd>
+          </dl>
+        </div>
+
+        <div class="panel">
+          <h2 class="h6 fw-bold mb-3">Technologies used</h2>
+          <div class="tag-cloud">
+            {% for t in ['Python 3', 'Flask', 'OpenCV', 'NumPy', 'Pillow', 'HTML5', 'CSS3', 'JavaScript', 'Bootstrap 5', 'Git', 'GitHub', 'VS Code', 'Render'] %}
+            <span>{{ t }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="h6 fw-bold mb-3">Backend modules</h2>
+          <ul class="module-list">
+            <li><code>preprocessing.py</code><span>Validation, resize, grayscale, blur</span></li>
+            <li><code>edge_detection.py</code><span>Canny edges</span></li>
+            <li><code>document_detection.py</code><span>Contours &amp; corners</span></li>
+            <li><code>perspective.py</code><span>Perspective warp</span></li>
+            <li><code>enhancement.py</code><span>Thresholding &amp; adjustment</span></li>
+            <li><code>export.py</code><span>PNG / PDF export</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

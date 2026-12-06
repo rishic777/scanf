@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+instance/messages.jsonl
+.env
+.DS_Store

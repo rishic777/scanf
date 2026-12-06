@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}Document Scanner{% endblock %}
+{% block body_class %}page-scanner{% endblock %}
+{% block content %}
+
+<section class="page-hero compact">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
+      <div>
+        <span class="eyebrow"><i class="bi bi-upc-scan me-1"></i> Document Scanner</span>
+        <h1 class="page-title mt-2 mb-1">Scan your document</h1>
+        <p class="page-sub mb-0">Upload a photo, run the scan, fine-tune the result and export.</p>
+      </div>
+      <ol class="progress-steps" id="progressSteps">
+        <li data-step="1" class="active"><span>1</span>Upload</li>
+        <li data-step="2"><span>2</span>Scan</li>
+        <li data-step="3"><span>3</span>Export</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- ============ LEFT: controls ============ -->
+      <div class="col-lg-4">
+        <div class="sidebar-sticky">
+
+          <!-- A. Upload -->
+          <div class="panel">
+            <div class="panel-head"><span class="panel-num">A</span><h2>Upload</h2></div>
+
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an image: drag and drop or press Enter to browse">
+              <div id="dropEmpty">
+                <div class="drop-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                <p class="drop-title">Drag &amp; drop your document photo</p>
+                <p class="drop-hint">JPG, JPEG or PNG · up to 10 MB</p>
+              </div>
+              <div id="dropFilled" class="d-none">
+                <img id="uploadPreview" alt="Uploaded image preview" class="upload-thumb">
+                <div class="file-meta">
+                  <i class="bi bi-file-earmark-image"></i>
+                  <span id="fileName" class="text-truncate"></span>
+                  <span id="fileDims" class="ms-auto text-nowrap"></span>
+                </div>
+              </div>
+              <div class="drop-overlay"><i class="bi bi-download"></i> Drop to upload</div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+              <button type="button" id="browseBtn" class="btn btn-outline-primary btn-pill flex-fill">
+                <i class="bi bi-folder2-open me-1"></i> Browse files
+              </button>
+              <button type="button" id="cameraBtn" class="btn btn-outline-primary btn-pill flex-fill">
+                <i class="bi bi-camera me-1"></i> Take photo
+              </button>
+            </div>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+            <input type="file" id="cameraInput" accept="image/jpeg,image/png,image/*" capture="environment" hidden>
+
+            <div id="uploadError" class="alert alert-danger small mt-3 mb-0 d-none" role="alert"></div>
+          </div>
+
+          <!-- D. Processing controls -->
+          <div class="panel">
+            <div class="panel-head"><span class="panel-num">B</span><h2>Processing controls</h2></div>
+
+            <div class="toggle-list">
+              <label class="toggle-row"><span><i class="bi bi-circle-half"></i> Grayscale</span>
+                <input class="form-check-input setting" type="checkbox" role="switch" data-key="grayscale" checked></label>
+              <label class="toggle-row"><span><i class="bi bi-bezier2"></i> Edge detection</span>
+                <input class="form-check-input setting" type="checkbox" role="switch" data-key="edge_detection" data-reprocess="1" checked></label>
+              <label class="toggle-row"><span><i class="bi bi-droplet-half"></i> Noise reduction</span>
+                <input class="form-check-input setting" type="checkbox" role="switch" data-key="noise_reduction" checked></label>
+              <label class="toggle-row"><span><i class="bi bi-aspect-ratio"></i> Perspective correction</span>
+                <input class="form-check-input setting" type="checkbox" role="switch" data-key="perspective" data-reprocess="1" checked></label>
+              <label class="toggle-row"><span><i class="bi bi-file-earmark-text"></i> Black &amp; white enhancement</span>
+                <input class="form-check-input setting" type="checkbox" role="switch" data-key="bw" checked></label>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="brightness">Brightness <output data-for="brightness">0</output></label>
+                <input type="range" class="form-range setting" id="brightness" data-key="brightness" min="-100" max="100" step="1" value="0">
+              </div>
+              <div class="slider-row">
+                <label for="contrast">Contrast <output data-for="contrast">0</output></label>
+                <input type="range" class="form-range setting" id="contrast" data-key="contrast" min="-100" max="100" step="1" value="0">
+              </div>
+              <div class="slider-row">
+                <label for="threshold_c">Threshold strength (C) <output data-for="threshold_c">10</output></label>
+                <input type="range" class="form-range setting" id="threshold_c" data-key="threshold_c" min="0" max="30" step="1" value="10">
+              </div>
+              <div class="slider-row">
+                <label for="threshold_block">Threshold block size <output data-for="threshold_block">21</output></label>
+                <input type="range" class="form-range setting" id="threshold_block" data-key="threshold_block" min="3" max="51" step="2" value="21">
+              </div>
+            </div>
+
+            <button class="btn btn-link btn-sm px-0 advanced-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#advanced" aria-expanded="false">
+              <i class="bi bi-gear me-1"></i> Advanced edge settings <i class="bi bi-chevron-down ms-1"></i>
+            </button>
+            <div class="collapse" id="advanced">
+              <div class="slider-group pt-2">
+                <div class="slider-row">
+                  <label for="canny_low">Canny low threshold <output data-for="canny_low">75</output></label>
+                  <input type="range" class="form-range setting" id="canny_low" data-key="canny_low" data-reprocess="1" min="0" max="255" value="75">
+                </div>
+                <div class="slider-row">
+                  <label for="canny_high">Canny high threshold <output data-for="canny_high">200</output></label>
+                  <input type="range" class="form-range setting" id="canny_high" data-key="canny_high" data-reprocess="1" min="1" max="255" value="200">
+                </div>
+                <div class="slider-row">
+                  <label for="blur_kernel">Gaussian blur kernel <output data-for="blur_kernel">5</output></label>
+                  <input type="range" class="form-range setting" id="blur_kernel" data-key="blur_kernel" data-reprocess="1" min="1" max="15" step="2" value="5">
+                </div>
+              </div>
+            </div>
+
+            <!-- B. Processing -->
+            <button type="button" id="scanBtn" class="btn btn-primary btn-lg btn-pill w-100 mt-3" disabled>
+              <span class="btn-label"><i class="bi bi-upc-scan me-2"></i>Start Scan</span>
+              <span class="btn-busy d-none"><span class="spinner-border spinner-border-sm me-2"></span>Processing…</span>
+            </button>
+          </div>
+
+          <!-- E. Export -->
+          <div class="panel">
+            <div class="panel-head"><span class="panel-num">C</span><h2>Export</h2></div>
+            <div class="row g-2">
+              <div class="col-6">
+                <a id="dlPng" href="{{ url_for('download_png') }}" class="btn btn-primary btn-pill w-100 disabled" aria-disabled="true">
+                  <i class="bi bi-filetype-png me-1"></i> PNG
+                </a>
+              </div>
+              <div class="col-6">
+                <a id="dlPdf" href="{{ url_for('download_pdf') }}" class="btn btn-primary btn-pill w-100 disabled" aria-disabled="true">
+                  <i class="bi bi-filetype-pdf me-1"></i> PDF
+                </a>
+              </div>
+              <div class="col-6">
+                <button type="button" id="resetBtn" class="btn btn-outline-navy btn-pill w-100" disabled>
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                </button>
+              </div>
+              <div class="col-6">
+                <button type="button" id="newBtn" class="btn btn-outline-navy btn-pill w-100">
+                  <i class="bi bi-plus-lg me-1"></i> New image
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: previews ============ -->
+      <div class="col-lg-8">
+
+        <!-- status -->
+        <div id="statusBar" class="status-bar status-idle" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="statusText">Waiting for an image. Upload a document photo to begin.</span>
+        </div>
+        <div id="warningBox" class="alert alert-warning warn-box d-none" role="alert">
+          <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+          <div class="flex-fill">
+            <div id="warningText"></div>
+            <button type="button" class="btn btn-sm btn-warning mt-2 open-corner-editor"><i class="bi bi-hand-index me-1"></i>Select corners manually</button>
+          </div>
+        </div>
+        <div id="processError" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Final result -->
+        <div class="panel result-panel">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="panel-head mb-0"><span class="panel-num"><i class="bi bi-stars"></i></span><h2>Final scanned document</h2></div>
+            <div class="d-flex gap-2 align-items-center">
+              <span id="finalBadge" class="badge rounded-pill text-bg-light d-none"></span>
+              <button type="button" class="btn btn-sm btn-outline-primary btn-pill open-corner-editor" id="adjustBtn" disabled>
+                <i class="bi bi-bounding-box-circles me-1"></i> Adjust corners
+              </button>
+            </div>
+          </div>
+          <div class="result-stage" id="resultStage">
+            <div class="empty-state" id="emptyState">
+              <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+                <rect x="28" y="18" width="64" height="84" rx="8" fill="#EAF2FF" stroke="#BFD7FF" stroke-width="2"/>
+                <rect x="40" y="34" width="32" height="5" rx="2.5" fill="#93C5FD"/>
+                <rect x="40" y="48" width="40" height="4" rx="2" fill="#C7DBFF"/>
+                <rect x="40" y="58" width="36" height="4" rx="2" fill="#C7DBFF"/>
+                <rect x="40" y="68" width="40" height="4" rx="2" fill="#C7DBFF"/>
+                <path d="M14 34V22a8 8 0 0 1 8-8h12M86 14h12a8 8 0 0 1 8 8v12M106 86v12a8 8 0 0 1-8 8H86M34 106H22a8 8 0 0 1-8-8V86" stroke="#3B82F6" stroke-width="4" fill="none" stroke-linecap="round"/>
+              </svg>
+              <h3>Your scan will appear here</h3>
+              <p>Upload a photo on the left, then press <strong>Start Scan</strong>.</p>
+            </div>
+            <img id="finalImage" class="final-img d-none" alt="Final enhanced scan">
+            <div class="stage-loading d-none" id="finalLoading"><div class="spinner-border text-primary"></div></div>
+          </div>
+        </div>
+
+        <!-- Manual corner editor -->
+        <div class="panel d-none" id="cornerEditor">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="panel-head mb-0"><span class="panel-num"><i class="bi bi-hand-index"></i></span><h2>Manual corner selection</h2></div>
+            <button type="button" class="btn-close" id="closeEditor" aria-label="Close corner editor"></button>
+          </div>
+          <p class="small text-muted mb-3">Drag the four blue handles onto the corners of your document, then apply. Works with mouse and touch.</p>
+          <div class="corner-wrap" id="cornerWrap">
+            <img id="cornerImage" alt="Original image for corner selection">
+            <svg id="cornerSvg" preserveAspectRatio="none">
+              <polygon id="cornerPoly"></polygon>
+            </svg>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-primary btn-pill" id="applyCorners"><i class="bi bi-check2 me-1"></i>Apply corners</button>
+            <button type="button" class="btn btn-outline-primary btn-pill" id="fullImageCorners"><i class="bi bi-arrows-fullscreen me-1"></i>Use full image</button>
+            <button type="button" class="btn btn-outline-navy btn-pill" id="autoDetectBtn"><i class="bi bi-magic me-1"></i>Auto-detect again</button>
+          </div>
+        </div>
+
+        <!-- C. Stage previews -->
+        <div class="panel">
+          <div class="panel-head"><span class="panel-num"><i class="bi bi-layers"></i></span><h2>Processing stages</h2></div>
+          <div class="row g-3" id="stageGrid">
+            {% set stages = [
+              ('original', 'Original image', 'bi-image'),
+              ('grayscale', 'Grayscale', 'bi-circle-half'),
+              ('edges', 'Edge detection', 'bi-bezier2'),
+              ('boundary', 'Document boundary', 'bi-bounding-box-circles'),
+              ('warped', 'Perspective corrected', 'bi-aspect-ratio'),
+              ('final', 'Final enhanced', 'bi-stars')
+            ] %}
+            {% for key, label, icon in stages %}
+            <div class="col-6 col-md-4">
+              <button type="button" class="stage-card" data-stage="{{ key }}" disabled>
+                <div class="stage-thumb">
+                  <i class="bi {{ icon }} stage-ph"></i>
+                  <img alt="{{ label }}" class="d-none">
+                </div>
+                <div class="stage-label"><span class="stage-idx">{{ loop.index }}</span>{{ label }}</div>
+              </button>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Preview modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-md-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="previewTitle">Preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center bg-light">
+        <img id="previewImg" class="img-fluid preview-modal-img" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.SCANF_URLS = {
+    upload: "{{ url_for('upload') }}",
+    process: "{{ url_for('process') }}",
+    enhance: "{{ url_for('enhance') }}",
+    reset: "{{ url_for('reset') }}"
+  };
+</script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow"><i class="bi bi-stars me-1"></i> Transform Your Documents Into Digital Scans.</span>
+        <h1 class="hero-title mt-3">Scan Smarter.<br><span class="text-gradient">Digitize Better.</span></h1>
+        <p class="hero-lead">
+          SCANF turns an ordinary phone photo of a page into a clean, straight and readable
+          digital scan. It finds the document's edges, corrects the tilt and enhances the text
+          using classical image-processing algorithms, right in your browser.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('scanner') }}" class="btn btn-primary btn-lg btn-pill px-4">
+            <i class="bi bi-upc-scan me-2"></i>Start Scanning
+          </a>
+          <a href="{{ url_for('how_it_works') }}" class="btn btn-outline-navy btn-lg btn-pill px-4">
+            See how it works
+          </a>
+        </div>
+        <div class="hero-stats mt-5">
+          <div><strong>9</strong><span>processing stages</span></div>
+          <div><strong>PNG + PDF</strong><span>instant export</span></div>
+          <div><strong>0</strong><span>AI models needed</span></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <svg viewBox="0 0 560 440" class="w-100 h-auto" role="img" aria-label="Illustration of a tilted document being converted into a clean scan">
+            <defs>
+              <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#CBD8EA"/><stop offset="1" stop-color="#A9BCD6"/>
+              </linearGradient>
+              <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0B1F3A" flood-opacity=".18"/>
+              </filter>
+            </defs>
+            <!-- photo card -->
+            <g filter="url(#sh)">
+              <rect x="20" y="40" width="300" height="360" rx="22" fill="url(#desk)"/>
+            </g>
+            <g transform="rotate(-9 170 220)">
+              <rect x="80" y="95" width="180" height="240" rx="4" fill="#F8FAFC"/>
+              <rect x="100" y="120" width="110" height="10" rx="5" fill="#334155"/>
+              <g fill="#94A3B8">
+                <rect x="100" y="148" width="140" height="6" rx="3"/><rect x="100" y="164" width="128" height="6" rx="3"/>
+                <rect x="100" y="180" width="140" height="6" rx="3"/><rect x="100" y="196" width="110" height="6" rx="3"/>
+                <rect x="100" y="222" width="140" height="6" rx="3"/><rect x="100" y="238" width="132" height="6" rx="3"/>
+                <rect x="100" y="254" width="96" height="6" rx="3"/><rect x="100" y="280" width="140" height="6" rx="3"/>
+              </g>
+              <polygon points="80,95 260,95 260,335 80,335" fill="rgba(59,130,246,.10)" stroke="#2563EB" stroke-width="3"/>
+              <g fill="#fff" stroke="#2563EB" stroke-width="3">
+                <circle cx="80" cy="95" r="8"/><circle cx="260" cy="95" r="8"/>
+                <circle cx="260" cy="335" r="8"/><circle cx="80" cy="335" r="8"/>
+              </g>
+            </g>
+            <rect class="scan-line" x="40" y="60" width="260" height="3" rx="1.5" fill="#60A5FA"/>
+
+            <!-- arrow -->
+            <g transform="translate(330 205)">
+              <circle cx="20" cy="15" r="22" fill="#1D4ED8"/>
+              <path d="M11 15h17M22 8l7 7-7 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- result -->
+            <g filter="url(#sh)">
+              <rect x="385" y="70" width="160" height="210" rx="6" fill="#fff"/>
+            </g>
+            <rect x="403" y="92" width="96" height="9" rx="4.5" fill="#0B1F3A"/>
+            <g fill="#1E293B">
+              <rect x="403" y="116" width="124" height="5" rx="2.5"/><rect x="403" y="130" width="112" height="5" rx="2.5"/>
+              <rect x="403" y="144" width="124" height="5" rx="2.5"/><rect x="403" y="158" width="96" height="5" rx="2.5"/>
+              <rect x="403" y="180" width="124" height="5" rx="2.5"/><rect x="403" y="194" width="116" height="5" rx="2.5"/>
+              <rect x="403" y="208" width="84" height="5" rx="2.5"/><rect x="403" y="230" width="124" height="5" rx="2.5"/>
+            </g>
+            <g transform="translate(395 300)">
+              <rect width="62" height="30" rx="8" fill="#E0ECFF"/><text x="31" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8" font-family="Plus Jakarta Sans, sans-serif">PNG</text>
+              <rect x="74" width="62" height="30" rx="8" fill="#1D4ED8"/><text x="105" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Plus Jakarta Sans, sans-serif">PDF</text>
+            </g>
+          </svg>
+          <div class="float-chip chip-1"><i class="bi bi-bounding-box-circles"></i> 4 corners detected</div>
+          <div class="float-chip chip-2"><i class="bi bi-check2-circle"></i> Perspective corrected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="section">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="eyebrow">Features</span>
+      <h2 class="section-title">Everything you need to digitize a page</h2>
+      <p class="section-sub">A complete scanning workflow built on proven image-processing techniques.</p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ('bi-cloud-arrow-up', 'Easy Upload', 'Drag and drop, browse files, or pick a photo straight from your phone gallery or camera.'),
+        ('bi-bounding-box', 'Automatic Edge Detection', 'Canny edges and contour analysis locate the page boundary, even on busy backgrounds.'),
+        ('bi-aspect-ratio', 'Perspective Correction', 'Tilted, angled photos are warped into a perfectly straight, top-down rectangle.'),
+        ('bi-magic', 'Smart Enhancement', 'Shadow removal and adaptive thresholding produce crisp black-and-white text.'),
+        ('bi-sliders', 'Fine-Tune Controls', 'Adjust brightness, contrast, threshold and edge sensitivity, then see results update.'),
+        ('bi-hand-index', 'Manual Corner Fallback', 'If automatic detection fails, drag the four corners yourself. Nothing ever crashes.'),
+        ('bi-file-earmark-pdf', 'PNG & PDF Export', 'Download a high-quality PNG or an A4-sized PDF that opens anywhere.'),
+        ('bi-phone', 'Works Everywhere', 'Fully responsive: Windows, macOS, Android, iPhone, tablets, laptops and desktops.')
+      ] %}
+      {% for icon, title, text in features %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="feature-card h-100">
+          <div class="icon-tile"><i class="bi {{ icon }}"></i></div>
+          <h5>{{ title }}</h5>
+          <p>{{ text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="eyebrow">How It Works</span>
+      <h2 class="section-title">From photo to scan in four steps</h2>
+    </div>
+    <div class="row g-4 steps-row">
+      {% set steps = [
+        ('1', 'Upload', 'Choose a JPG or PNG photo of your document.', 'bi-image'),
+        ('2', 'Detect', 'Grayscale, Gaussian blur and Canny edges reveal the page outline; contours find its four corners.', 'bi-bounding-box-circles'),
+        ('3', 'Correct', 'A perspective transform flattens the page into a straight rectangle.', 'bi-aspect-ratio'),
+        ('4', 'Enhance & Export', 'Adaptive thresholding cleans the text. Download as PNG or PDF.', 'bi-download')
+      ] %}
+      {% for n, title, text, icon in steps %}
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card h-100">
+          <div class="step-num">{{ n }}</div>
+          <i class="bi {{ icon }} step-icon"></i>
+          <h5>{{ title }}</h5>
+          <p>{{ text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{{ url_for('how_it_works') }}" class="btn btn-outline-navy btn-pill px-4">Read the full technical workflow <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGIES -->
+<section id="technologies" class="section">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="eyebrow">Technologies</span>
+      <h2 class="section-title">Built on a reliable, open stack</h2>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% set techs = [
+        ('bi-filetype-py', 'Python 3', 'Core language'),
+        ('bi-server', 'Flask', 'Web backend'),
+        ('bi-eye', 'OpenCV', 'Image processing'),
+        ('bi-grid-3x3', 'NumPy', 'Matrix operations'),
+        ('bi-image-alt', 'Pillow', 'Image I/O & PDF'),
+        ('bi-filetype-html', 'HTML5 & CSS3', 'Structure & style'),
+        ('bi-filetype-js', 'JavaScript', 'Interactivity'),
+        ('bi-bootstrap', 'Bootstrap 5', 'Responsive UI')
+      ] %}
+      {% for icon, name, role in techs %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="tech-card">
+          <i class="bi {{ icon }}"></i>
+          <div><strong>{{ name }}</strong><span>{{ role }}</span></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section pt-0">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h3>Ready to digitize your first document?</h3>
+        <p class="mb-0">Upload a photo and get a clean scan in seconds.</p>
+      </div>
+      <a href="{{ url_for('scanner') }}" class="btn btn-light btn-lg btn-pill px-4 fw-semibold text-primary">
+        <i class="bi bi-upc-scan me-2"></i>Start Scanning
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

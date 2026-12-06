@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}How It Works{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow"><i class="bi bi-diagram-3 me-1"></i> How It Works</span>
+    <h1 class="page-title mt-2">The image processing workflow</h1>
+    <p class="page-sub">SCANF uses classical Digital Image Processing, with no machine-learning models.
+      Each stage below is implemented as its own Python module using OpenCV and NumPy.</p>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-3 d-none d-lg-block">
+        <nav class="toc sticky-toc">
+          <h6>Pipeline</h6>
+          <ol>
+            <li><a href="#s1">Image uploading</a></li>
+            <li><a href="#s2">Grayscale conversion</a></li>
+            <li><a href="#s3">Gaussian blur</a></li>
+            <li><a href="#s4">Canny edge detection</a></li>
+            <li><a href="#s5">Contour detection</a></li>
+            <li><a href="#s6">Four-corner detection</a></li>
+            <li><a href="#s7">Perspective transformation</a></li>
+            <li><a href="#s8">Adaptive thresholding</a></li>
+            <li><a href="#s9">Final document export</a></li>
+          </ol>
+        </nav>
+      </div>
+
+      <div class="col-lg-9">
+        <div class="flow-strip mb-5">
+          {% for s in ['Input', 'Validate', 'Resize', 'Grayscale', 'Blur', 'Canny', 'Contours', '4 Corners', 'Warp', 'Enhance', 'Threshold', 'Export'] %}
+          <span>{{ s }}</span>{% if not loop.last %}<i class="bi bi-chevron-right"></i>{% endif %}
+          {% endfor %}
+        </div>
+
+        {% set sections = [
+          ('s1', 'bi-cloud-arrow-up', 'Image uploading', 'preprocessing.py',
+           'The user uploads a photograph of a document (JPG, JPEG or PNG). The server first <strong>validates</strong> the file: it checks the extension, the file size (maximum 10 MB), the real file format inside the file, and the minimum dimensions. Mobile photos often store their rotation in EXIF metadata, so the image is rotated upright before processing. Pillow reads images in RGB order while OpenCV expects BGR, so the colour channels are swapped. Finally the image is <strong>resized</strong> so its longest side is at most 1600 pixels, which keeps processing fast without losing readable detail.',
+           'image = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)\nimage = cv2.resize(image, new_size, interpolation=cv2.INTER_AREA)'),
+          ('s2', 'bi-circle-half', 'Grayscale conversion', 'preprocessing.py',
+           'A colour image has three channels (Blue, Green, Red). Edge and shape detection only need brightness information, so the image is converted to a single-channel <strong>grayscale</strong> image. OpenCV uses the standard luminance formula, which weights green most because the human eye is most sensitive to it:',
+           'Y = 0.299·R + 0.587·G + 0.114·B\ngray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)'),
+          ('s3', 'bi-droplet-half', 'Gaussian blur', 'preprocessing.py',
+           'Photographs contain noise: sensor grain, paper texture and small details in the text. These would create many false edges. A <strong>Gaussian blur</strong> replaces each pixel with a weighted average of its neighbours, where closer pixels have higher weight according to a 2-D Gaussian (bell-shaped) function. This smooths small variations while keeping the large document outline. An optional bilateral filter provides extra edge-preserving noise reduction.',
+           'G(x, y) = (1 / 2πσ²) · e^(−(x² + y²) / 2σ²)\nblurred = cv2.GaussianBlur(gray, (5, 5), 0)'),
+          ('s4', 'bi-bezier2', 'Canny edge detection', 'edge_detection.py',
+           'The <strong>Canny algorithm</strong> finds the boundaries where brightness changes sharply. It works in four steps: (1) compute the intensity gradient using Sobel filters, (2) <em>non-maximum suppression</em> thins edges to one pixel wide, (3) <em>double thresholding</em> classifies pixels as strong (above the high threshold) or weak (between low and high), and (4) <em>hysteresis</em> keeps weak edges only if they connect to strong ones. A morphological closing step then joins small gaps in the outline. Both thresholds can be adjusted on the Scanner page.',
+           'edges = cv2.Canny(blurred, low_threshold, high_threshold)\nedges = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)'),
+          ('s5', 'bi-bounding-box', 'Contour detection', 'document_detection.py',
+           'A <strong>contour</strong> is a curve joining all continuous points along a boundary that share the same intensity. <code>cv2.findContours()</code> traces every closed shape in the edge map. Each contour\'s <strong>area</strong> is measured with <code>cv2.contourArea()</code>, and the contours are <strong>sorted</strong> from largest to smallest. Very small contours (less than 10% of the image) are ignored because a document normally fills a large part of the photo.',
+           'contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)\ncontours = sorted(contours, key=cv2.contourArea, reverse=True)'),
+          ('s6', 'bi-bounding-box-circles', 'Four-corner detection', 'document_detection.py',
+           'Each large contour is simplified into a polygon using the <strong>Ramer–Douglas–Peucker</strong> algorithm (<code>cv2.approxPolyDP()</code>), with a tolerance based on the contour\'s perimeter from <code>cv2.arcLength()</code>. A page should simplify to exactly <strong>four points</strong>. Rather than blindly choosing the largest shape, SCANF <strong>scores</strong> every four-sided candidate by its area, how close its corner angles are to 90°, whether it is convex, and whether it is just the photo frame. If no suitable quadrilateral is found, a friendly warning appears and the user can drag the corners manually.',
+           'peri = cv2.arcLength(contour, True)\napprox = cv2.approxPolyDP(contour, 0.02 * peri, True)\nif len(approx) == 4: candidate found'),
+          ('s7', 'bi-aspect-ratio', 'Perspective transformation', 'perspective.py',
+           'A photo taken at an angle makes the rectangular page look like a trapezium. The four corners are first <strong>ordered</strong> (top-left, top-right, bottom-right, bottom-left) using the sum and difference of their coordinates. The output <strong>width</strong> is the longer of the top and bottom edges, and the <strong>height</strong> is the longer of the left and right edges. A 3×3 <strong>homography matrix</strong> is computed that maps the four source corners to a straight rectangle, and every pixel is re-mapped with it, producing a flat, top-down view.',
+           'M = cv2.getPerspectiveTransform(src_corners, dst_rectangle)\nscan = cv2.warpPerspective(image, M, (width, height))'),
+          ('s8', 'bi-file-earmark-text', 'Adaptive thresholding', 'enhancement.py',
+           'Global thresholding uses one cut-off value for the whole page, which fails when lighting is uneven. SCANF first removes shadows by estimating the paper background and dividing it out, and applies optional brightness and contrast adjustment (<code>g(x) = α·f(x) + β</code>). Then <strong>adaptive thresholding</strong> calculates a separate threshold for every pixel from the Gaussian-weighted mean of its neighbourhood minus a constant <em>C</em>. Pixels brighter than their local threshold become white (paper) and darker ones become black (ink), giving a clean black-and-white scan.',
+           'T(x, y) = weighted_mean(block around x, y) − C\nbw = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\n                           cv2.THRESH_BINARY, block_size, C)'),
+          ('s9', 'bi-download', 'Final document export', 'export.py',
+           'The final scan can be downloaded as a lossless <strong>PNG</strong> image or as a <strong>PDF</strong>. For the PDF, the scan is placed on an A4 page (portrait for tall documents, landscape for wide ones), scaled to fit within a small margin, and saved with Pillow. Files receive a timestamped name such as <code>SCANF_scan_20260101_101500.pdf</code>, and temporary working files are automatically deleted after one hour.',
+           'cv2.imwrite("scan.png", final)\npage.save("scan.pdf", "PDF", resolution=150)')
+        ] %}
+
+        {% for sid, icon, title, module, body, code in sections %}
+        <article id="{{ sid }}" class="workflow-step">
+          <div class="workflow-num">{{ loop.index }}</div>
+          <div class="workflow-body">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <h2 class="h4 mb-0"><i class="bi {{ icon }} text-primary me-2"></i>{{ title }}</h2>
+              <span class="module-tag"><i class="bi bi-filetype-py"></i> backend/{{ module }}</span>
+            </div>
+            <p>{{ body | safe }}</p>
+            <pre class="code-block"><code>{{ code }}</code></pre>
+          </div>
+        </article>
+        {% endfor %}
+
+        <div class="cta-band mt-5">
+          <div>
+            <h3>See every stage on your own photo</h3>
+            <p class="mb-0">The scanner shows the output of each step side by side.</p>
+          </div>
+          <a href="{{ url_for('scanner') }}" class="btn btn-light btn-lg btn-pill px-4 fw-semibold text-primary"><i class="bi bi-upc-scan me-2"></i>Open Scanner</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
